@@ -78,7 +78,7 @@ export default function App() {
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase()
     return doctors
-      .filter((d) => !d.city || d.city === city)
+      .filter((d) => d.city === city)
       .filter((d) => spec === 'All' || d.specialty === spec)
       .filter((d) => !q || `${d.name} ${d.specialty} ${d.hospital}`.toLowerCase().includes(q))
       .sort((a, b) => (a.todayStatus === 'available' ? 0 : 1) - (b.todayStatus === 'available' ? 0 : 1))
@@ -103,7 +103,7 @@ export default function App() {
           </a>
           <label className="order-3 flex w-full items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[#10231b] lg:order-none lg:w-auto lg:flex-1 lg:max-w-xl">
             <Search size={20} className="shrink-0 text-[#5b6f66]" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} className="w-full bg-transparent text-base outline-none" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.search} aria-label={t.search} className="w-full bg-transparent text-base outline-none" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search" className="shrink-0 rounded-full bg-[#eef3f0] px-3 py-1 text-sm font-extrabold">✕</button>}
           </label>
           <div className="relative ml-auto lg:ml-0">
             <MapPin size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#f4c542]" />
@@ -113,7 +113,7 @@ export default function App() {
             <ChevronDown size={16} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
           </div>
           <button onClick={() => { localStorage.setItem('sahulat-clinic', '1'); onClinicUser(async (u) => { setClinicUser(u); setProfileLoading(true); setClinicProfile(u ? await fetchClinicProfile(u.uid) : null); setProfileLoading(false) }); setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-white/15 px-4 text-base font-extrabold text-white">🔑 {t.clinic}</button>
-          <button onClick={() => { setShowMy(true); setShowClinic(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.length ? ` (${appts.length})` : ''}</button>
+          <button onClick={() => { setShowMy(true); setShowClinic(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className="min-h-[44px] shrink-0 rounded-full bg-[#f4c542] px-4 text-base font-extrabold text-[#10231b]">📅 {t.myAppts}{appts.filter((a) => !a.date || a.date >= todayKey()).length ? ` (${appts.filter((a) => !a.date || a.date >= todayKey()).length})` : ''}</button>
           <div className="flex shrink-0 overflow-hidden rounded-full bg-white/95 text-base font-bold text-[#0b3d2e]" role="group" aria-label="Language">
             {[['ur', 'اردو'], ['en', 'EN']].map(([l, label]) => (
               <button key={l} onClick={() => setLangSave(l)} className={`min-h-[44px] px-3 ${lang === l ? 'bg-[#147a5a] text-white' : ''}`}>{label}</button>
@@ -145,8 +145,8 @@ export default function App() {
         ) : (
           <>
             <section className="mt-3 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-6 text-white shadow-lg lg:px-10 lg:py-8">
-              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><ShieldCheck size={18} /> {t.verified} • {t.cityNames[city]}</p>
-              <h2 className="max-w-3xl text-2xl font-extrabold leading-tight lg:text-4xl">{t.hero}</h2>
+              <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><MapPin size={18} /> {t.cityNames[city]}</p>
+              <h1 className="max-w-3xl text-2xl font-extrabold leading-tight lg:text-4xl">{t.hero}</h1>
               <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
               <div className="mt-4 flex flex-wrap gap-2 text-sm font-bold">
                 <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available' && d.updatedDay === todayKey()).length} {t.availableToday}</span>
@@ -156,6 +156,7 @@ export default function App() {
 
             <div className="mt-5"><InstallBanner t={installT} /></div>
 
+            <p role="note" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-base font-bold text-amber-900">⚠️ {t.sample}</p>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-2xl font-extrabold">{t.allDoctors}</h3>
             </div>
@@ -201,7 +202,6 @@ export default function App() {
               </a>
             </section>
 
-            <p className="mt-8 text-base text-[#5b6f66]">{t.sample}</p>
           </>
         )}
       </main>
@@ -245,13 +245,13 @@ function DoctorCard({ d, t, onOpen, onBook }) {
           <span className="flex items-center gap-1"><Clock size={16} /> {d.timing}</span>
         </span>
         <span className="mt-2 flex items-center gap-1 text-base"><Star size={16} className="fill-[#f4c542] text-[#f4c542]" /> {d.rating ? <b>{d.rating}{d.ratingCount ? ` (${d.ratingCount})` : ''}</b> : <span className="text-[#5b6f66]">{t.noRatings}</span>}{d.fee ? <span className="text-[#5b6f66]">• {t.fee} Rs {d.fee}</span> : null}</span>
-        <span className="mt-2 text-sm text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</span>
+        <span className="mt-2 text-sm text-[#5b6f66]">{d.sample ? '⚠️ ' + t.sample : fresh && (d.approved || d.verified) ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : fresh ? `${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</span>
       </button>
       <div className="mt-auto flex gap-2 border-t border-[#eef3f0] p-3">
         <button onClick={onBook} className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-base font-extrabold text-white">
           <CalendarDays size={20} /> {t.book}
         </button>
-        <a href={`https://wa.me/?text=${encodeURIComponent(`${d.name} — ${d.hospital}, ${d.days} ${d.timing}. Aaj: ${t.status[d.todayStatus]}. Sahulat par dekhein.`)}`} target="_blank" rel="noreferrer" aria-label={t.share}
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${d.name} — ${d.hospital}, ${d.days} ${d.timing}. ${fresh ? t.status[d.todayStatus] : t.noUpdate}. Sahulat: https://sohail995320.github.io/sahulat/`)}`} target="_blank" rel="noreferrer" aria-label={t.share}
           className="flex min-h-[52px] w-14 items-center justify-center rounded-2xl bg-[#e3f2ea] text-[#0b3d2e]">
           <Share2 size={20} />
         </a>
@@ -278,7 +278,7 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Clock size={20} /> {d.timing}</p>
           <p className="flex items-center gap-2 rounded-2xl bg-[#f4f7f5] p-4"><Star size={20} className="fill-[#f4c542] text-[#f4c542]" /> {d.rating ? <b>{d.rating}{d.ratingCount ? ` (${d.ratingCount})` : ''}</b> : <span className="text-[#5b6f66]">{t.noRatings}</span>}{d.fee ? ` • ${t.fee} Rs ${d.fee}` : ''}</p>
         </div>
-        <p className="mt-4 text-base text-[#5b6f66]">{fresh ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</p>
+        <p className="mt-4 text-base text-[#5b6f66]">{d.sample ? '⚠️ ' + t.sample : fresh && (d.approved || d.verified) ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : fresh ? `${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</p>
         <button onClick={onBook} className="mt-6 flex min-h-[64px] w-full items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">
           <CalendarDays size={24} /> {t.book}
         </button>
@@ -291,9 +291,16 @@ function DoctorDetail({ d, t, auth, onBack, onUpdate, onBook }) {
 
 function slotHour(sl) { const m = sl.match(/(\d+):\d+ (AM|PM)/); return m ? (+m[1] % 12) + (m[2] === 'PM' ? 12 : 0) : 0 }
 function slotsFor(d) {
-  const m = String(d.timing || '').match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[\u2013-]\s*(\d+)(?::(\d+))?\s*(am|pm)/i)
+  const raw = String(d.timing || '')
+  const ur = raw.match(/(صبح|شام|دوپہر)?\s*(\d+)(?::(\d+))?\s*(?:تا|-|–)\s*(صبح|شام|دوپہر)?\s*(\d+)(?::(\d+))?/)
+  const m24 = raw.match(/(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})/)
+  const m1 = raw.match(/(\d+)(?::(\d+))?\s*[-–]\s*(\d+)(?::(\d+))?\s*(am|pm)/i)
+  const m = raw.match(/(\d+)(?::(\d+))?\s*(am|pm)\s*[\u2013-]\s*(\d+)(?::(\d+))?\s*(am|pm)/i)
   let start = 9 * 60, end = 14 * 60
-  if (m) {
+  if (m24 && +m24[1] > 12) { start = +m24[1] * 60 + +m24[2]; end = +m24[3] * 60 + +m24[4] }
+  else if (ur && /[\u0600-\u06FF]/.test(raw)) { const conv=(w,h)=>{h=+h%12; return (w==='شام'||w==='دوپہر'?h+12:h)*60}; start=conv(ur[1],ur[2])+(+(ur[3]||0)); end=conv(ur[4]||ur[1],ur[5])+(+(ur[6]||0)); if(end<=start)end+=12*60 }
+  else if (m1 && !m) { const ap=m1[5].toLowerCase()==='pm'?12:0; start=((+m1[1]%12)+ap)*60+(+(m1[2]||0)); end=((+m1[3]%12)+ap)*60+(+(m1[4]||0)); if(end<=start)start-=12*60 }
+  else if (m) {
     start = ((+m[1] % 12) + (m[3].toLowerCase() === 'pm' ? 12 : 0)) * 60 + (+(m[2] || 0))
     end = ((+m[4] % 12) + (m[6].toLowerCase() === 'pm' ? 12 : 0)) * 60 + (+(m[5] || 0))
     if (end <= start) end += 12 * 60
@@ -307,21 +314,31 @@ function slotsFor(d) {
   return out
 }
 
+const DAYMAP = { sun:0, mon:1, tue:2, wed:3, thu:4, fri:5, sat:6, 'اتوار':0, 'پیر':1, 'منگل':2, 'بدھ':3, 'جمعرات':4, 'جمعہ':5, 'ہفتہ':6 }
+function doctorWeekdays(d) {
+  const raw = String(d.days || '').toLowerCase()
+  if (/daily|every day|روزانہ|ہر دن/.test(raw)) return [0,1,2,3,4,5,6]
+  const keys = Object.keys(DAYMAP).filter((k) => raw.includes(k))
+  if (!keys.length) return [0,1,2,3,4,5,6]
+  if (keys.length === 2 && /[-–]|\bto\b|تا/.test(raw)) { const a=DAYMAP[keys[0]], b=DAYMAP[keys[1]], out=[]; for(let i=a;;i=(i+1)%7){out.push(i); if(i===b)break} return out }
+  return [...new Set(keys.map((k) => DAYMAP[k]))]
+}
 function BookingForm({ d, t, onBack, onBook }) {
-  const days = [0, 1, 2].map((n) => { const dt = new Date(); dt.setDate(dt.getDate() + n); return dt })
-  const [name, setName] = useState(() => localStorage.getItem('sahulat-name') || '')
-  const [phone, setPhone] = useState(() => localStorage.getItem('sahulat-phone') || '')
+  const allowed = doctorWeekdays(d)
+  const days = [0,1,2,3,4,5,6].map((n) => { const dt = new Date(); dt.setDate(dt.getDate() + n); return dt }).filter((dt) => allowed.includes(dt.getDay()))
+  const [name, setName] = useState(() => { const v = localStorage.getItem('sahulat-name') || ''; return v === 'Token Test' ? '' : v })
+  const [phone, setPhone] = useState(() => { const v = localStorage.getItem('sahulat-phone') || ''; return v.replace(/\D/g,'') === '03001234567' ? '' : v })
   const [day, setDay] = useState(0)
   const [slot, setSlot] = useState('')
   const [reason, setReason] = useState('')
   const [err, setErr] = useState('')
   const [done, setDone] = useState(null)
   const [busy, setBusy] = useState(false)
-  const dayLabel = (dt, i) => `${i === 0 ? t.today : i === 1 ? t.tomorrow : ''} ${dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}`.trim()
+  const dayLabel = (dt) => { const diff = Math.round((new Date(todayKey(dt)) - new Date(todayKey())) / 864e5); return `${diff === 0 ? t.today : diff === 1 ? t.tomorrow : ''} ${dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })}`.trim() }
   const confirm = () => { if (busy) return; setBusy(true); setTimeout(()=>setBusy(false),3000)
     if (!name.trim() || phone.replace(/\D/g, '').length < 10 || !slot) { setErr(t.fillAll); return }
     localStorage.setItem('sahulat-name', name.trim()); localStorage.setItem('sahulat-phone', phone.trim())
-    const appt = { id: Date.now(), token: 'S-' + String(Date.now()).slice(-4), doctorId: d.id, doctor: d.name, hospital: d.hospital, specialty: d.specialty, fee: d.fee || '', name: name.trim(), phone: phone.trim(), date: todayKey(days[day]), clinicWhatsapp: d.whatsapp || '', dateLabel: dayLabel(days[day], day), slot, reason: reason.trim() }
+    const appt = { id: Date.now(), token: 'S-' + String(Date.now()).slice(-4), doctorId: d.id, doctor: d.name, hospital: d.hospital, specialty: d.specialty, fee: d.fee || '', name: name.trim(), phone: phone.trim(), date: todayKey(days[day]), clinicWhatsapp: d.whatsapp || '', dateLabel: dayLabel(days[day]), slot, reason: reason.trim() }
     onBook(appt); setDone(appt); window.scrollTo(0, 0); submitAppointment(appt).then((docId) => { if (docId) { const upd = { ...appt, docId, live: true }; onBook([upd]); setDone(upd) } })
   }
   if (done) return (
@@ -350,20 +367,20 @@ function BookingForm({ d, t, onBack, onBook }) {
       <div className="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-[#e2ece6]">
         <h2 className="text-2xl font-extrabold">📅 {t.book}</h2>
         <p className="mt-1 text-lg"><b>{d.name}</b> — {d.hospital} • {d.days} • {d.timing}{d.fee ? ` • ${t.fee} Rs ${d.fee}` : ''}</p>
-        <label className="mt-5 block text-base font-extrabold">{t.patientName}</label>
-        <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
-        <label className="mt-4 block text-base font-extrabold">{t.phone}</label>
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="03xx-xxxxxxx" className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+        <label htmlFor="bk-name" className="mt-5 block text-base font-extrabold">{t.patientName}</label>
+        <input id="bk-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+        <label htmlFor="bk-phone" className="mt-4 block text-base font-extrabold">{t.phone}</label>
+        <input id="bk-phone" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="03xx-xxxxxxx" className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
         <p className="mt-5 text-base font-extrabold">{t.chooseDay}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {days.map((dt, i) => <button key={i} onClick={() => setDay(i)} className={`min-h-[52px] rounded-full px-5 text-base font-extrabold ${day === i ? 'bg-[#0b3d2e] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{dayLabel(dt, i)}</button>)}
+          {days.map((dt, i) => <button key={i} onClick={() => setDay(i)} className={`min-h-[52px] rounded-full px-5 text-base font-extrabold ${day === i ? 'bg-[#0b3d2e] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{dayLabel(dt)}</button>)}
         </div>
         <p className="mt-5 text-base font-extrabold">{t.chooseTime}</p>
         <div className="mt-2 flex flex-wrap gap-2">
-          {slotsFor(d).map((sl) => { const past = day === 0 && slotHour(sl) <= new Date().getHours(); return <button key={sl} disabled={past} onClick={() => setSlot(sl)} className={`min-h-[52px] rounded-full px-4 text-base font-extrabold ${past ? 'bg-[#f1f1f1] text-[#b5b5b5] line-through' : slot === sl ? 'bg-[#147a5a] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{sl}</button> })}
+          {slotsFor(d).map((sl) => { const past = todayKey(days[day]) === todayKey() && slotHour(sl) <= new Date().getHours(); return <button key={sl} disabled={past} onClick={() => setSlot(sl)} className={`min-h-[52px] rounded-full px-4 text-base font-extrabold ${past ? 'bg-[#f1f1f1] text-[#b5b5b5] line-through' : slot === sl ? 'bg-[#147a5a] text-white' : 'bg-[#eef3f0] text-[#33463c]'}`}>{sl}</button> })}
         </div>
-        <label className="mt-5 block text-base font-extrabold">{t.reason}</label>
-        <input value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
+        <label htmlFor="bk-reason" className="mt-5 block text-base font-extrabold">{t.reason}</label>
+        <input id="bk-reason" value={reason} onChange={(e) => setReason(e.target.value)} className="mt-1 min-h-[56px] w-full rounded-2xl border border-[#dbe7e0] px-4 text-lg outline-none" />
         {err && <p className="mt-3 font-bold text-[#c0392b]">{err}</p>}
         <button onClick={confirm} className="mt-6 min-h-[64px] w-full rounded-2xl bg-[#147a5a] text-xl font-extrabold text-white">✅ {t.confirmBook}</button>
         <p className="mt-3 text-center text-base text-[#5b6f66]">{t.feeAtClinic} • {t.pendingNote}</p>
@@ -380,17 +397,17 @@ function MyAppointments({ appts, t, onBack, onCancel, onRefresh }) {
       <h2 className="mt-4 text-2xl font-extrabold">📅 {t.myAppts}</h2>
       {appts.length === 0 ? <p className="mt-4 rounded-3xl bg-white p-8 text-center text-lg text-[#5b6f66] shadow-sm">{t.noAppts}</p> : (
         <div className="mt-4 space-y-3">
-          {appts.map((a) => (
+          {[...appts].sort((x,y)=>String(y.date||'').localeCompare(String(x.date||''))).map((a) => { const expired = a.date && a.date < todayKey(); return (
             <article key={a.id} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#e2ece6]">
               <p className="flex flex-wrap items-center justify-between gap-2"><b className="text-lg">{a.doctor}</b><span className="rounded-full bg-[#e3f2ea] px-3 py-1 font-extrabold text-[#0b3d2e]">{t.tokenNo} {a.token}</span></p>
               <p className="mt-1 text-base text-[#33463c]">{a.hospital} • 📅 {a.dateLabel} • 🕐 {a.slot}</p>
-              <p className="text-base text-[#5b6f66]">👤 {a.name} • 📱 {a.phone}</p>{a.status && <p className={`mt-1 font-extrabold ${a.status.startsWith('cancelled') ? 'text-[#c0392b]' : a.status === 'confirmed' ? 'text-[#0f7a5c]' : 'text-[#b45f06]'}`}>{a.status === 'cancelled-by-patient' ? '❌ ' + t.cancelledByPatient : a.status === 'confirmed' ? '✅ ' + t.confirmed : '⏳ ' + t.pending}</p>}
-              <div className="mt-3 flex gap-2">
+              <p className="text-base text-[#5b6f66]">👤 {a.name} • 📱 {a.phone}</p>{expired && <p className="mt-1 font-extrabold text-[#5b6f66]">⌛ Expired / گزر چکی</p>}{a.status && <p className={`mt-1 font-extrabold ${a.status.startsWith('cancelled') ? 'text-[#c0392b]' : a.status === 'confirmed' ? 'text-[#0f7a5c]' : 'text-[#b45f06]'}`}>{a.status === 'cancelled-by-patient' ? '❌ ' + t.cancelledByPatient : a.status === 'confirmed' ? '✅ ' + t.confirmed : '⏳ ' + t.pending}</p>}
+              {!expired && <div className="mt-3 flex gap-2">
                 <a href={`https://wa.me/${String(a.clinicWhatsapp||'').replace(/\D/g,'').replace(/^0/,'92')}?text=${encodeURIComponent(`Assalam-o-Alaikum, Sahulat appointment: Token ${a.token}, ${a.doctor} (${a.hospital}), ${a.dateLabel} ${a.slot}, Patient: ${a.name}, Mobile: ${a.phone}. Baraye meharbani confirm karein.`)}`} target="_blank" rel="noreferrer" className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] font-extrabold text-white"><MessageCircle size={20} /> WhatsApp</a>
                 <button onClick={() => onCancel(a)} className="min-h-[52px] rounded-2xl bg-[#fbe7e4] px-5 font-extrabold text-[#c0392b]">{t.cancel}</button>
-              </div>
+              </div>}
             </article>
-          ))}
+          ) })}
         </div>
       )}
     </div>

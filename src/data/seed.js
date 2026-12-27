@@ -48,14 +48,14 @@ export const GUIDES = [
 
 // Sample roster structure only — replace names/status with the verified DHQ/clinic roster.
 export const DOCTORS = [
-  { id: 'd1', name: 'Medical OPD — Doctor on Duty', specialty: 'Medical', hospital: 'DHQ Hospital Timergara', days: 'Mon–Sat', timing: '8am – 2pm', todayStatus: 'available' },
-  { id: 'd2', name: 'Surgical OPD — Doctor on Duty', specialty: 'Surgery', hospital: 'DHQ Hospital Timergara', days: 'Mon, Wed, Fri', timing: '8am – 2pm', todayStatus: 'available' },
-  { id: 'd3', name: 'Children OPD — Doctor on Duty', specialty: 'Children', hospital: 'DHQ Hospital Timergara', days: 'Mon–Sat', timing: '8am – 2pm', todayStatus: 'rush' },
-  { id: 'd4', name: 'Gyne OPD — Doctor on Duty', specialty: 'Gyne', hospital: 'DHQ Hospital Timergara', days: 'Tue, Thu, Sat', timing: '8am – 2pm', todayStatus: 'leave' },
-  { id: 'd5', name: 'Eye OPD — Doctor on Duty', specialty: 'Eye', hospital: 'DHQ Hospital Timergara', days: 'Mon, Thu', timing: '8am – 2pm', todayStatus: 'available' },
-  { id: 'd6', name: 'Dental OPD — Doctor on Duty', specialty: 'Dental', hospital: 'DHQ Hospital Timergara', days: 'Mon–Fri', timing: '8am – 2pm', todayStatus: 'closed' },
-  { id: 'd7', name: 'Medical Clinic — Balambat', specialty: 'Medical', hospital: 'Balambat Chowk (private clinic)', days: 'Daily', timing: '4pm – 9pm', todayStatus: 'available' },
-  { id: 'd8', name: 'Children Clinic — Chakdara', specialty: 'Children', hospital: 'Chakdara Bazaar (private clinic)', days: 'Mon–Sat', timing: '5pm – 10pm', todayStatus: 'available' },
+  { id: 'd1', city: 'Timergara', sample: true, name: 'Medical OPD — Doctor on Duty', specialty: 'Medical', hospital: 'DHQ Hospital Timergara', days: 'Mon–Sat', timing: '8am – 2pm', todayStatus: 'available' },
+  { id: 'd2', city: 'Timergara', sample: true, name: 'Surgical OPD — Doctor on Duty', specialty: 'Surgery', hospital: 'DHQ Hospital Timergara', days: 'Mon, Wed, Fri', timing: '8am – 2pm', todayStatus: 'available' },
+  { id: 'd3', city: 'Timergara', sample: true, name: 'Children OPD — Doctor on Duty', specialty: 'Children', hospital: 'DHQ Hospital Timergara', days: 'Mon–Sat', timing: '8am – 2pm', todayStatus: 'rush' },
+  { id: 'd4', city: 'Timergara', sample: true, name: 'Gyne OPD — Doctor on Duty', specialty: 'Gyne', hospital: 'DHQ Hospital Timergara', days: 'Tue, Thu, Sat', timing: '8am – 2pm', todayStatus: 'leave' },
+  { id: 'd5', city: 'Timergara', sample: true, name: 'Eye OPD — Doctor on Duty', specialty: 'Eye', hospital: 'DHQ Hospital Timergara', days: 'Mon, Thu', timing: '8am – 2pm', todayStatus: 'available' },
+  { id: 'd6', city: 'Timergara', sample: true, name: 'Dental OPD — Doctor on Duty', specialty: 'Dental', hospital: 'DHQ Hospital Timergara', days: 'Mon–Fri', timing: '8am – 2pm', todayStatus: 'closed' },
+  { id: 'd7', city: 'Balambat', sample: true, name: 'Medical Clinic — Balambat', specialty: 'Medical', hospital: 'Balambat Chowk (private clinic)', days: 'Daily', timing: '4pm – 9pm', todayStatus: 'available' },
+  { id: 'd8', city: 'Chakdara', sample: true, name: 'Children Clinic — Chakdara', specialty: 'Children', hospital: 'Chakdara Bazaar (private clinic)', days: 'Mon–Sat', timing: '5pm – 10pm', todayStatus: 'available' },
 ]
 
 export const ROUTES = [
