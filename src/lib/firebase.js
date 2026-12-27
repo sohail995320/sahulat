@@ -207,3 +207,23 @@ export async function saveTokenSettings(doctorId, prefix, next) {
   try { const { doc, updateDoc } = await import('firebase/firestore')
     await updateDoc(doc(db, 'doctors', doctorId), { tokenPrefix: prefix, tokenNext: next }); return true } catch { return false }
 }
+
+/** Atomic clinic token: transaction increments doctors/{id}.tokenNext so
+ * doctor + manager on different phones cannot issue the same token.
+ * Requires existing rules allowing linked clinic to update tokenPrefix/tokenNext. */
+export async function claimClinicToken(doctorId, prefix) {
+  const db = await getDb(); if (!db || !doctorId) return null
+  try {
+    const { doc, runTransaction } = await import('firebase/firestore')
+    const ref = doc(db, 'doctors', doctorId)
+    return await runTransaction(db, async (tx) => {
+      const snap = await tx.get(ref)
+      if (!snap.exists()) return null
+      const data = snap.data()
+      const pre = String(prefix || data.tokenPrefix || 'A').toUpperCase().slice(0, 3)
+      const n = Math.max(1, Number(data.tokenNext) || 1)
+      tx.update(ref, { tokenPrefix: pre, tokenNext: n + 1 })
+      return { token: `${pre}-${n}`, next: n + 1 }
+    })
+  } catch { return null }
+}
