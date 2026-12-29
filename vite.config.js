@@ -25,7 +25,7 @@ export default defineConfig({
       manifest: {
         name: 'Sahulat — سہولت',
         short_name: 'Sahulat',
-        description: 'Har sahulat, ek jagah — doctors, pharmacy, food, grocery and home services across Pakistan.',
+        description: 'Har sahulat, ek jagah — doctor appointments in Dir, Pakistan (Timergara, Chakdara, Balambat, Dir Khas), more services coming soon.',
         lang: 'ur',
         dir: 'ltr',
         start_url: '.',

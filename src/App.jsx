@@ -60,6 +60,7 @@ export default function App() {
 
   const saveAuth = (a) => { setAuth(a); a ? localStorage.setItem('ds-auth', a) : localStorage.removeItem('ds-auth') }
   const setLangSave = (l) => { setLang(l); localStorage.setItem('ds-lang', l) }
+  useEffect(() => { document.documentElement.lang = lang === 'en' ? 'en' : 'ur' }, [lang])
 
   useEffect(() => {
     // Fast first paint: seed doctors render instantly; live Firebase loads after idle.
@@ -95,7 +96,7 @@ export default function App() {
       <header className="sticky top-0 z-20 bg-[#0b3d2e] text-white shadow-md">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-2 lg:px-8 lg:py-2">
           <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
-            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Sahulat logo" className="h-9 w-9 rounded-lg lg:h-10 lg:w-10" />
+            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Sahulat سہولت logo" width="192" height="192" decoding="async" className="h-9 w-9 rounded-lg lg:h-10 lg:w-10" />
             <span className="leading-tight">
               <span className="block text-xl font-extrabold tracking-tight">Sahulat <span className="font-bold text-emerald-200">سہولت</span></span>
               <span className="hidden text-xs text-emerald-100/80 lg:hidden">{t.tagline} • Sahulat</span>
@@ -152,13 +153,14 @@ export default function App() {
                 <span className="rounded-full bg-white/15 px-4 py-2">🩺 {doctors.filter((d) => d.todayStatus === 'available' && d.updatedDay === todayKey()).length} {t.availableToday}</span>
                 <span className="rounded-full bg-white/15 px-4 py-2">📍 {t.cityNames[city]}</span><span className="rounded-full bg-[#f4c542] px-4 py-2 text-[#10231b]">🎟️ Token booking</span><span className="rounded-full bg-white/15 px-4 py-2">💬 WhatsApp</span>
               </div>
+              <button onClick={() => document.getElementById('doctors')?.scrollIntoView({ behavior: 'smooth' })} className="mt-5 min-h-[56px] rounded-full bg-[#f4c542] px-8 text-lg font-extrabold text-[#10231b]">🩺 {t.book}</button>
             </section>
 
             <div className="mt-5"><InstallBanner t={installT} /></div>
 
             <p role="note" className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-base font-bold text-amber-900">⚠️ {t.sample}</p>
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-2xl font-extrabold">{t.allDoctors}</h3>
+            <div id="doctors" className="mt-6 flex scroll-mt-36 flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-extrabold">{t.allDoctors} — {t.cityNames[city]}</h2>
             </div>
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Specialty">
               {SPECIALTIES.map((s) => (
@@ -180,7 +182,7 @@ export default function App() {
             )}
 
             <section className="mt-12">
-              <h3 className="text-2xl font-extrabold">{t.how}</h3>
+              <h2 className="text-2xl font-extrabold">{t.how}</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 {t.steps.map((s, i) => (
                   <div key={s} className="rounded-3xl bg-white p-6 shadow-sm">
@@ -191,12 +193,34 @@ export default function App() {
               </div>
             </section>
 
+            <section className="mt-12" aria-label="FAQ">
+              <h2 className="text-2xl font-extrabold">{lang === 'ur' ? 'اکثر پوچھے جانے والے سوالات' : 'Frequently asked questions'}</h2>
+              <div className="mt-4 space-y-3">
+                {(lang === 'ur' ? [
+                  ['Sahulat par appointment kaise book karoon?', 'Apna shehar (Timergara, Chakdara, Balambat ya Dir Khas) aur shoba chunein, doctor par tap karein, din aur waqt muntakhib karke naam aur mobile number likhein. Token mil jayega, aur clinic WhatsApp par final tasdeeq karega.'],
+                  ['Kya ye asal doctors hain?', 'Filhal listings sample (test) data hain taake system samajh aaye. Asal clinics jald shamil ho rahe hain — safar se pehle hamesha tasdeeq karein.'],
+                  ['Doctor aaj mojood hai, ye kaise pata chale?', 'Sirf majaz (authorised) clinic amla aaj ki halat update karta hai: aaj mojood, rush, chutti ya band. Agar aaj ki update na ho to mamool ka waqt dikhai deta hai.'],
+                  ['Mera clinic Sahulat par kaise aaye?', 'Upar "کلینک" button se register karein ya neeche diye gaye WhatsApp button se rabta karein. Manzoori ke baad aap ko apna dashboard milega jahan se roz ki halat, tokens aur appointments manage hongi.'],
+                ] : [
+                  ['How do I book a doctor appointment on Sahulat?', 'Pick your city (Timergara, Chakdara, Balambat or Dir Khas) and specialty, tap a doctor, choose a day and time, and enter your name and mobile number. You get a token, and the clinic confirms finally on WhatsApp.'],
+                  ['Are these real doctors?', 'Listings are currently sample (test) data so people can learn the system. Real clinics are onboarding soon — always confirm before travelling.'],
+                  ['How do I know if the doctor is in today?', 'Only authorised clinic staff update today\u2019s status: available, rush, on leave or closed. If there is no fresh update today, the normal timing is shown instead.'],
+                  ['How can my clinic join Sahulat?', 'Register with the Clinic button at the top, or contact us on WhatsApp below. After approval you get a dashboard to manage daily status, tokens and appointments.'],
+                ]).map(([q, a]) => (
+                  <details key={q} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#e2ece6]">
+                    <summary className="cursor-pointer text-lg font-extrabold">{q}</summary>
+                    <p className="mt-2 text-base leading-relaxed text-[#33463c]">{a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+
             <section className="mt-10 flex flex-col items-start gap-4 rounded-3xl bg-[#10231b] px-6 py-8 text-white lg:flex-row lg:items-center lg:px-12">
               <div className="flex-1">
-                <h3 className="text-2xl font-extrabold lg:text-3xl">{t.partner}</h3>
+                <h2 className="text-2xl font-extrabold lg:text-3xl">{t.partner}</h2>
                 <p className="mt-2 text-lg text-white/80">{t.partnerSub}</p>
               </div>
-              <a href={`https://wa.me/?text=${encodeURIComponent('Assalam-o-Alaikum, main apna clinic Sahulat par list karna chahta hoon.')}`} target="_blank" rel="noreferrer"
+              <a href={`https://wa.me/923209351474?text=${encodeURIComponent('Assalam-o-Alaikum, main apna clinic Sahulat par list karna chahta hoon.')}`} target="_blank" rel="noreferrer"
                 className="flex min-h-[56px] items-center gap-2 rounded-full bg-[#f4c542] px-7 text-lg font-extrabold text-[#10231b]">
                 <BadgeCheck size={22} /> {t.join}
               </a>
@@ -214,15 +238,15 @@ export default function App() {
           </div>
           <div>
             <p className="font-extrabold">{t.cats.doctors}</p>
-            <p className="mt-2 text-emerald-100/80">{SPECIALTIES.slice(1).map((x) => t.specs[x]).join(' • ')}</p>
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-emerald-100/80">{SPECIALTIES.slice(1).map((x) => <button key={x} onClick={() => { setSpec(x); setSelected(null); setShowMy(false); setShowClinic(false); window.scrollTo(0, 0) }} className="underline-offset-4 hover:underline">{t.specs[x]}</button>)}</p>
           </div>
           <div>
             <p className="font-extrabold">{t.cities}</p>
-            <p className="mt-2 text-emerald-100/80">{CITIES.map((x) => t.cityNames[x]).join(' • ')}</p>
+            <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-emerald-100/80">{CITIES.map((x) => <button key={x} onClick={() => { setCity(x); setSelected(null); setShowMy(false); setShowClinic(false); window.scrollTo(0, 0) }} className="underline-offset-4 hover:underline">{t.cityNames[x]}</button>)}</p>
             <p className="mt-3 text-emerald-100/80">اردو | EN</p>
           </div>
         </div>
-        <div className="border-t border-white/10 py-4 text-center text-sm text-emerald-100/70">{lang === 'ur' ? '© 2026 سہولت — ہر سہولت، ایک جگہ۔' : '© 2026 Sahulat — Har sahulat, ek jagah.'}</div>
+        <div className="border-t border-white/10 py-4 text-center text-sm text-emerald-100/70">{lang === 'ur' ? '© 2026 سہولت — ہر سہولت، ایک جگہ۔' : '© 2026 Sahulat — Har sahulat, ek jagah.'} {' '}<a href="https://sohail995320.github.io/My-portfolio/" className="font-bold text-emerald-50 underline-offset-4 hover:underline">{lang === 'ur' ? 'بنایا: Sohail Khan — Digital Solutions' : 'Built by Sohail Khan — Digital Solutions'}</a></div>
       </footer>
     </div>
   )
