@@ -40,8 +40,11 @@ export default function App() {
   const [lang, setLang] = useState(() => { const saved = localStorage.getItem('ds-lang'); return saved === 'en' ? 'en' : 'ur' })
   const [city, setCity] = useState('Timergara')
   const [query, setQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
+  useEffect(() => { const id = setTimeout(() => setDebouncedQuery(query), 250); return () => clearTimeout(id) }, [query])
   const [spec, setSpec] = useState('All')
   const [doctors, setDoctors] = useState(DOCTORS)
+  const [doctorsLoading, setDoctorsLoading] = useState(true)
   const [selected, setSelected] = useState(null)
   const [booking, setBooking] = useState(null)
   const [showMy, setShowMy] = useState(() => location.hash === '#appointments')
@@ -65,9 +68,11 @@ export default function App() {
   useEffect(() => {
     // Fast first paint: seed doctors render instantly; live Firebase loads after idle.
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200))
+    setTimeout(() => setDoctorsLoading(false), 4000)
     idle(async () => {
       const live = await fetchLive('doctors').catch(() => null)
       if (live?.length) setDoctors(live)
+      setDoctorsLoading(false)
     })
     let unsub = () => {}
     if (localStorage.getItem('sahulat-clinic') === '1') {
@@ -77,13 +82,13 @@ export default function App() {
   }, [])
 
   const visible = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = debouncedQuery.trim().toLowerCase()
     return doctors
       .filter((d) => d.city === city)
       .filter((d) => spec === 'All' || d.specialty === spec)
       .filter((d) => !q || `${d.name} ${d.specialty} ${d.hospital}`.toLowerCase().includes(q))
       .sort((a, b) => (a.todayStatus === 'available' ? 0 : 1) - (b.todayStatus === 'available' ? 0 : 1))
-  }, [doctors, spec, query, city])
+  }, [doctors, spec, debouncedQuery, city])
 
   const updateDoctor = (id, status) => {
     const stamp = { todayStatus: status, updatedAt: new Date().toISOString(), updatedDay: todayKey() }
@@ -96,7 +101,7 @@ export default function App() {
       <header className="sticky top-0 z-20 bg-[#0b3d2e] text-white shadow-md">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-2 lg:px-8 lg:py-2">
           <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
-            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Sahulat سہولت logo" width="192" height="192" decoding="async" className="h-9 w-9 rounded-lg lg:h-10 lg:w-10" />
+            <img src={`${import.meta.env.BASE_URL}icons/icon-192.png`} alt="Sahulat سہولت logo" width="192" height="192" decoding="async" fetchPriority="high" className="aspect-square h-9 w-9 shrink-0 rounded-lg lg:h-10 lg:w-10" />
             <span className="leading-tight">
               <span className="block text-xl font-extrabold tracking-tight">Sahulat <span className="font-bold text-emerald-200">سہولت</span></span>
               <span className="hidden text-xs text-emerald-100/80 lg:hidden">{t.tagline} • Sahulat</span>
@@ -171,8 +176,24 @@ export default function App() {
               ))}
             </div>
 
-            {visible.length === 0 ? (
-              <p className="mt-8 rounded-3xl bg-white p-8 text-center text-lg text-[#5b6f66] shadow-sm">{t.noResult}</p>
+            {doctorsLoading ? (
+              <section className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy="true" aria-label="Loading doctors">
+                {[0,1,2,3].map((i) => (
+                  <div key={i} className="min-h-[320px] animate-pulse rounded-[2rem] bg-white p-6 shadow-[0_8px_30px_rgba(11,61,46,0.07)] ring-1 ring-[#e6efe9]">
+                    <div className="h-16 w-16 rounded-[1.25rem] bg-[#e6efe9]" />
+                    <div className="mt-4 h-6 w-3/4 rounded-full bg-[#e6efe9]" />
+                    <div className="mt-3 h-5 w-1/2 rounded-full bg-[#eef3f0]" />
+                    <div className="mt-3 h-5 w-2/3 rounded-full bg-[#eef3f0]" />
+                    <div className="mt-8 h-14 rounded-full bg-[#e6efe9]" />
+                  </div>
+                ))}
+              </section>
+            ) : visible.length === 0 ? (
+              <div className="mt-8 rounded-3xl bg-white p-8 text-center shadow-sm">
+                <p className="text-5xl" aria-hidden>🩺</p>
+                <p className="mt-3 text-lg font-bold text-[#33463c]">{t.noResult}</p>
+                <button onClick={() => { setQuery(''); setSpec('All') }} className="mt-4 min-h-[52px] rounded-full bg-[#147a5a] px-7 text-base font-extrabold text-white active:scale-95">{t.allDoctors}</button>
+              </div>
             ) : (
               <section className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {visible.map((d) => (
@@ -261,10 +282,10 @@ export default function App() {
 function DoctorCard({ d, t, onOpen, onBook }) {
   const fresh = d.updatedDay === todayKey()
   return (
-    <article className="flex flex-col overflow-hidden rounded-[2rem] bg-white shadow-[0_8px_30px_rgba(11,61,46,0.07)] ring-1 ring-[#e6efe9] transition hover:shadow-[0_12px_36px_rgba(11,61,46,0.12)]">
+    <article className="flex min-h-[320px] flex-col overflow-hidden rounded-[2rem] bg-white shadow-[0_8px_30px_rgba(11,61,46,0.07)] ring-1 ring-[#e6efe9] transition hover:shadow-[0_12px_36px_rgba(11,61,46,0.12)]">
       <button onClick={onOpen} className="flex flex-1 flex-col p-6 text-left">
         <span className="flex items-start justify-between gap-2">
-          <span className="flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-[linear-gradient(135deg,#0b3d2e,#147a5a)] text-xl font-extrabold text-white" aria-hidden>{d.name.replace(/^Dr\.?\s*/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '🩺'}</span>
+          <span className="flex aspect-square h-16 w-16 shrink-0 items-center justify-center rounded-[1.25rem] bg-[linear-gradient(135deg,#0b3d2e,#147a5a)] text-xl font-extrabold text-white" aria-hidden>{d.name.replace(/^Dr\.?\s*/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '🩺'}</span>
           <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${statusStyle[d.todayStatus] || statusStyle.available}`}>{d.updatedDay === todayKey() ? (t.status[d.todayStatus] || d.todayStatus) : '⚪ ' + t.noUpdate}</span>
         </span>
         <span className="mt-4 text-xl font-extrabold leading-snug">{d.name}</span>
@@ -555,7 +576,7 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
             <button onClick={onBack} className="mt-5 min-h-[56px] w-full rounded-2xl bg-[#147a5a] text-lg font-extrabold text-white">{t.back}</button>
           </div>
         )}
-        {user && !regDone && !profile && profileLoading && <p className="mt-6 text-center text-xl font-extrabold">⏳ …</p>}
+        {user && !regDone && !profile && profileLoading && <div className="mx-auto mt-6 max-w-md animate-pulse rounded-[2rem] bg-white p-6 shadow-sm" aria-busy="true"><div className="h-7 w-2/3 rounded-full bg-[#e6efe9]" /><div className="mt-4 h-5 w-full rounded-full bg-[#eef3f0]" /><div className="mt-3 h-5 w-1/2 rounded-full bg-[#eef3f0]" /><div className="mt-6 h-14 rounded-full bg-[#e6efe9]" /></div>}
         {user && !regDone && !profile && !profileLoading && (
           <>
             <p className="mt-2 text-lg">✅ {user.email}</p>
