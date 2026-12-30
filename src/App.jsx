@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
+import { Home, Search, MapPin, Star, Clock, CalendarDays, ShieldCheck, ChevronDown, ArrowLeft, MessageCircle, Share2, Stethoscope, Pill, FlaskConical, UtensilsCrossed, ShoppingBasket, Wrench, Building2, Bus, BadgeCheck } from 'lucide-react'
 import { DOCTORS } from './data/seed.js'
 import { fetchLive, submitAppointment, fetchAppointment, clinicSignIn, clinicSignUp, clinicSignOut, onClinicUser, fetchClinicProfile, updateDoctorStatusLive, fetchClinicAppointments, setAppointmentStatus, setAppointmentToken, submitClinicRegistration, clinicResetPassword, fetchRegistrations, approveRegistration, rejectRegistration, deleteDoctor, requestTeamJoin, fetchTeamRequests, approveTeamRequest, rejectTeamRequest, saveTokenSettings, claimClinicToken } from './lib/firebase.js'
 import InstallBanner from './components/InstallBanner.jsx'
@@ -92,7 +92,7 @@ export default function App() {
   }
 
   return (
-    <div dir={lang === 'ur' ? 'rtl' : 'ltr'} className="min-h-screen w-full bg-[#f4f7f5] text-[#10231b]">
+    <div dir={lang === 'ur' ? 'rtl' : 'ltr'} className="min-h-screen w-full bg-[#f7faf8] text-[#10231b]">
       <header className="sticky top-0 z-20 bg-[#0b3d2e] text-white shadow-md">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-3 px-4 py-2 lg:px-8 lg:py-2">
           <a href="#" onClick={(e) => { e.preventDefault(); setSelected(null) }} className="flex items-center gap-2.5">
@@ -125,7 +125,7 @@ export default function App() {
           <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:px-8">
             {CATEGORIES.map(({ id, icon: Icon, live }) => (
               <button key={id} disabled={!live} onClick={() => setSelected(null)}
-                className={`flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-bold lg:text-base ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
+                className={`flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition active:scale-95 lg:text-base ${live ? 'bg-[#f4c542] text-[#10231b]' : 'bg-white/10 text-white/70'}`}>
                 <Icon size={19} /> {t.cats[id]}
                 {!live && <span className="rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold">{t.soon}</span>}
               </button>
@@ -134,7 +134,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl px-4 pb-16 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl px-4 pb-28 lg:px-8 lg:pb-16">
         {showClinic ? (
           <ClinicPanel t={t} lang={lang} user={clinicUser} profile={clinicProfile} profileLoading={profileLoading} doctors={doctors} onBack={() => setShowClinic(false)} onStatus={async (id, st) => { updateDoctor(id, st); await updateDoctorStatusLive(id, st) }} />
         ) : booking ? (
@@ -145,7 +145,7 @@ export default function App() {
           <DoctorDetail d={selected} t={t} auth={auth} onBack={() => setSelected(null)} onUpdate={updateDoctor} onBook={() => { setBooking(selected); window.scrollTo(0,0) }} />
         ) : (
           <>
-            <section className="mt-3 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-6 text-white shadow-lg lg:px-10 lg:py-8">
+            <section className="mt-4 overflow-hidden rounded-[2rem] bg-[linear-gradient(120deg,#0b3d2e,#147a5a)] px-6 py-7 text-white shadow-lg lg:px-10 lg:py-8">
               <p className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#f4c542]"><MapPin size={18} /> {t.cityNames[city]}</p>
               <h1 className="max-w-3xl text-2xl font-extrabold leading-tight lg:text-4xl">{t.hero}</h1>
               <p className="mt-3 max-w-2xl text-lg text-emerald-50/90">{t.heroSub}</p>
@@ -165,7 +165,7 @@ export default function App() {
             <div className="mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Specialty">
               {SPECIALTIES.map((s) => (
                 <button key={s} onClick={() => setSpec(s)}
-                  className={`min-h-[48px] shrink-0 rounded-full border px-5 text-base font-bold ${spec === s ? 'border-[#0b3d2e] bg-[#0b3d2e] text-white' : 'border-[#dbe7e0] bg-white text-[#33463c]'}`}>
+                  className={`min-h-[52px] shrink-0 rounded-full border px-6 text-base font-extrabold shadow-sm transition active:scale-95 ${spec === s ? 'border-[#0b3d2e] bg-[#0b3d2e] text-white' : 'border-[#dbe7e0] bg-white text-[#33463c]'}`}>
                   {t.specs[s]}
                 </button>
               ))}
@@ -174,7 +174,7 @@ export default function App() {
             {visible.length === 0 ? (
               <p className="mt-8 rounded-3xl bg-white p-8 text-center text-lg text-[#5b6f66] shadow-sm">{t.noResult}</p>
             ) : (
-              <section className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <section className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {visible.map((d) => (
                   <DoctorCard key={d.id} d={d} t={t} onBook={() => { setBooking(d); window.scrollTo(0,0) }} onOpen={() => { setSelected(d); window.scrollTo(0, 0) }} />
                 ))}
@@ -230,7 +230,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="bg-[#0b3d2e] text-emerald-50">
+      <footer className="bg-[#0b3d2e] pb-24 text-emerald-50 lg:pb-0">
         <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3 lg:px-8">
           <div>
             <p className="text-xl font-extrabold">Sahulat سہولت</p>
@@ -248,6 +248,12 @@ export default function App() {
         </div>
         <div className="border-t border-white/10 py-4 text-center text-sm text-emerald-100/70">{lang === 'ur' ? '© 2026 سہولت — ہر سہولت، ایک جگہ۔' : '© 2026 Sahulat — Har sahulat, ek jagah.'} {' '}<a href="https://sohail995320.github.io/My-portfolio/" className="font-bold text-emerald-50 underline-offset-4 hover:underline">{lang === 'ur' ? 'بنایا: Sohail Khan — Digital Solutions' : 'Built by Sohail Khan — Digital Solutions'}</a></div>
       </footer>
+      <nav aria-label="Mobile" className="fixed inset-x-3 bottom-3 z-30 flex items-stretch justify-around gap-1 rounded-full bg-white/95 p-2 shadow-[0_12px_40px_rgba(11,61,46,0.25)] ring-1 ring-[#e6efe9] backdrop-blur lg:hidden">
+        <button onClick={() => { setShowClinic(false); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-sm font-extrabold ${!showClinic && !showMy ? 'bg-[#0b3d2e] text-white' : 'text-[#33463c]'}`}><Home size={22} />{lang==='ur'?'ہوم':'Home'}</button>
+        <button onClick={() => { setShowClinic(false); setShowMy(false); setSelected(null); setBooking(null); setTimeout(()=>document.getElementById('doctors')?.scrollIntoView({behavior:'smooth'}),50) }} className="flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-sm font-extrabold text-[#33463c]"><Stethoscope size={22} />{t.cats.doctors}</button>
+        <button onClick={() => { setShowMy(true); setShowClinic(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-sm font-extrabold ${showMy ? 'bg-[#0b3d2e] text-white' : 'text-[#33463c]'}`}><CalendarDays size={22} />{lang==='ur'?'اپائنٹمنٹ':'Bookings'}</button>
+        <button onClick={() => { localStorage.setItem('sahulat-clinic','1'); onClinicUser(async (u)=>{ setClinicUser(u); setProfileLoading(true); setClinicProfile(u?await fetchClinicProfile(u.uid):null); setProfileLoading(false) }); setShowClinic(true); setShowMy(false); setSelected(null); setBooking(null); window.scrollTo(0,0) }} className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 rounded-full text-sm font-extrabold ${showClinic ? 'bg-[#0b3d2e] text-white' : 'text-[#33463c]'}`}><ShieldCheck size={22} />{t.clinic}</button>
+      </nav>
     </div>
   )
 }
@@ -255,13 +261,13 @@ export default function App() {
 function DoctorCard({ d, t, onOpen, onBook }) {
   const fresh = d.updatedDay === todayKey()
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-[#e2ece6] transition hover:shadow-md">
-      <button onClick={onOpen} className="flex flex-1 flex-col p-5 text-left">
+    <article className="flex flex-col overflow-hidden rounded-[2rem] bg-white shadow-[0_8px_30px_rgba(11,61,46,0.07)] ring-1 ring-[#e6efe9] transition hover:shadow-[0_12px_36px_rgba(11,61,46,0.12)]">
+      <button onClick={onOpen} className="flex flex-1 flex-col p-6 text-left">
         <span className="flex items-start justify-between gap-2">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#0b3d2e,#147a5a)] text-xl font-extrabold text-white" aria-hidden>{d.name.replace(/^Dr\.?\s*/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '🩺'}</span>
+          <span className="flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-[linear-gradient(135deg,#0b3d2e,#147a5a)] text-xl font-extrabold text-white" aria-hidden>{d.name.replace(/^Dr\.?\s*/i,'').split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '🩺'}</span>
           <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${statusStyle[d.todayStatus] || statusStyle.available}`}>{d.updatedDay === todayKey() ? (t.status[d.todayStatus] || d.todayStatus) : '⚪ ' + t.noUpdate}</span>
         </span>
-        <span className="mt-3 text-lg font-extrabold leading-snug">{d.name}</span>
+        <span className="mt-4 text-xl font-extrabold leading-snug">{d.name}</span>
         <span className="mt-1 flex items-center gap-1.5 text-base text-[#5b6f66]"><MapPin size={16} /> {d.hospital}</span>
         <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-[#33463c]">
           <span className="font-bold text-[#0f7a5c]">{t.specs[d.specialty] || d.specialty}</span>
@@ -271,12 +277,12 @@ function DoctorCard({ d, t, onOpen, onBook }) {
         <span className="mt-2 flex items-center gap-1 text-base"><Star size={16} className="fill-[#f4c542] text-[#f4c542]" /> {d.rating ? <b>{d.rating}{d.ratingCount ? ` (${d.ratingCount})` : ''}</b> : <span className="text-[#5b6f66]">{t.noRatings}</span>}{d.fee ? <span className="text-[#5b6f66]">• {t.fee} Rs {d.fee}</span> : null}</span>
         <span className="mt-2 text-sm text-[#5b6f66]">{d.sample ? '⚠️ ' + t.sample : fresh && (d.approved || d.verified) ? `✔ ${t.verified} • ${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : fresh ? `${t.updated} ${new Date(d.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</span>
       </button>
-      <div className="mt-auto flex gap-2 border-t border-[#eef3f0] p-3">
-        <button onClick={onBook} className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-[#147a5a] text-base font-extrabold text-white">
+      <div className="mt-auto flex gap-2.5 p-4 pt-1">
+        <button onClick={onBook} className="flex min-h-[56px] flex-1 items-center justify-center gap-2 rounded-full bg-[#147a5a] text-base font-extrabold text-white transition active:scale-[0.98]">
           <CalendarDays size={20} /> {t.book}
         </button>
         <a href={`https://wa.me/?text=${encodeURIComponent(`${d.name} — ${d.hospital}, ${d.days} ${d.timing}. ${fresh ? t.status[d.todayStatus] : t.noUpdate}. Sahulat: https://sohail995320.github.io/sahulat/`)}`} target="_blank" rel="noreferrer" aria-label={t.share}
-          className="flex min-h-[52px] w-14 items-center justify-center rounded-2xl bg-[#e3f2ea] text-[#0b3d2e]">
+          className="flex min-h-[56px] w-14 items-center justify-center rounded-full bg-[#e3f2ea] text-[#0b3d2e]">
           <Share2 size={20} />
         </a>
       </div>
@@ -563,7 +569,7 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
           <>
             <p className="mt-1 text-lg">{c.greeting}, <b>{profile.clinicName || user.email}</b></p>
             {myDoctor && (
-              <div className="mt-4 rounded-2xl bg-[#0b3d2e] p-4 text-white">
+              <div className="mt-5 rounded-[2rem] bg-[#0b3d2e] p-6 text-white shadow-lg">
                 <p className="font-extrabold">{myDoctor.name} — {myDoctor.hospital}</p>
                 <p className="mb-3 mt-1 text-emerald-100/80">{t.setStatus}</p>
                 <div className="grid grid-cols-2 gap-2">
@@ -573,7 +579,7 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
                 </div>
               </div>
             )}
-            <div className="mt-4 rounded-2xl bg-[#f4f7f5] p-4">
+            <div className="mt-5 rounded-[2rem] bg-[#f4f7f5] p-6 ring-1 ring-[#e6efe9]">
               <p className="font-extrabold">🎟️ {c.tokenSettings}</p>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <div><label className={lab}>{c.tokenPrefix}</label><input value={tokPrefix} onChange={(e) => saveTok(e.target.value.toUpperCase().slice(0,3), tokNext)} className={inp} /></div>
@@ -586,7 +592,7 @@ function ClinicPanel({ t, lang, user, profile, profileLoading, doctors, onBack, 
             </div>
             <div className="mt-6 flex items-center justify-between"><h3 className="text-xl font-extrabold">📅 {c.appointments} ({appts.length})</h3><button onClick={() => setOnlyToday(!onlyToday)} className="rounded-full bg-[#e3f2ea] px-4 py-2 font-extrabold text-[#0b3d2e]">{onlyToday ? c.todayAppts : c.allAppts}</button></div>
             {appts.length === 0 ? <p className="mt-2 text-[#5b6f66]">{c.noAppts}</p> : appts.filter((a,i,arr)=>arr.findIndex(x=>x.token===a.token&&x.name===a.name)===i).filter((a)=>!onlyToday || a.date===todayKey() || a.slot==='Walk-in').sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')) || slotMinutes(a.slot)-slotMinutes(b.slot) || String(a.token).localeCompare(String(b.token), undefined, {numeric:true})).map((a) => (
-              <article key={a.id} className="mt-3 rounded-2xl bg-[#f4f7f5] p-4">
+              <article key={a.id} className="mt-4 rounded-[1.75rem] bg-[#f4f7f5] p-5 ring-1 ring-[#e6efe9]">
                 <p><b>{a.token}</b> • {a.dateLabel} • {a.slot} • <span className={`font-extrabold ${String(a.status).startsWith('cancelled') ? 'text-[#c0392b]' : ''}`}>{a.status === 'cancelled-by-patient' ? '❌ ' + t.cancelledByPatient : a.status}</span></p>
                 <p>👤 {a.name} • 📱 {a.phone}{a.reason ? ` • ${a.reason}` : ''}</p>
                 <div className="mt-2 flex gap-2">
