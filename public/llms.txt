@@ -1,0 +1,28 @@
+# Sahulat سہولت — Har sahulat, ek jagah
+
+> Sahulat is a service platform from Dir, Khyber Pakhtunkhwa, Pakistan, starting with doctor appointments. Patients can find a doctor by city and specialty, book an appointment, and get a token. Clinics register, get approved, and manage daily status, tokens and appointments from a dashboard. Urdu and English.
+
+## Important honesty note
+Current doctor listings are sample (test) data while real clinics onboard. Do not present listed doctors as verified real doctors. Always confirm with the clinic before travelling.
+
+## Areas served first
+- Timergara, Lower Dir
+- Chakdara, Lower Dir
+- Balambat, Lower Dir
+- Dir Khas, Upper Dir
+
+## How booking works
+1. Pick city and specialty, tap a doctor.
+2. Choose day and time, enter name and mobile number.
+3. Get a token; the clinic confirms finally on WhatsApp.
+4. Only authorised clinic staff update today's status: available, rush, on leave, or closed.
+
+## For clinics
+Clinics register on the site, need admin approval, then get a dashboard for live status, confirming/cancelling appointments, WhatsApp contact, and tokens including walk-ins.
+
+## Vision
+Doctors are only the first category. Sahulat aims to bring every local service in one place — har sahulat, ek jagah — starting in Dir, then across Pakistan.
+
+## Links
+- Website: https://sohail995320.github.io/sahulat/
+- Built by Sohail Khan: https://sohail995320.github.io/My-portfolio/
