@@ -1,0 +1,50 @@
+name: Unzip Sahulat legal fixes
+
+on:
+  push:
+    paths:
+      - 'sahulat-legal-fixes-2027-01-01.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source over repo root
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="sahulat-legal-fixes-2027-01-01.zip"
+          test -f "$ZIP"
+          rm -rf /tmp/pkg
+          mkdir -p /tmp/pkg
+          unzip -q -o "$ZIP" -d /tmp/pkg
+          echo "Zip contents:"
+          find /tmp/pkg -type f | sort
+          APP="$(find /tmp/pkg -type f -path '*/src/App.jsx' | sort | head -n 1)"
+          if [ -z "$APP" ]; then echo "src/App.jsx not found in zip" >&2; exit 1; fi
+          PROJECT="$(dirname "$(dirname "$APP")")"
+          echo "Source project: $PROJECT"
+          cp "$PROJECT/src/App.jsx" src/App.jsx
+          if [ -f "$PROJECT/vite.config.js" ]; then cp "$PROJECT/vite.config.js" vite.config.js; fi
+          if [ -d "$PROJECT/public" ]; then mkdir -p public; cp -a "$PROJECT/public/." public/; fi
+          rm -f "$ZIP"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- src/App.jsx vite.config.js public "$ZIP"
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Deploy Sahulat legal fixes"
+            git push
+          fi
+      - name: Trigger deploy workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
