@@ -6,4 +6,8 @@
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
+  <url><loc>https://sohail995320.github.io/sahulat/privacy.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://sohail995320.github.io/sahulat/terms.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://sohail995320.github.io/sahulat/cookies.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://sohail995320.github.io/sahulat/accessibility.html</loc><lastmod>2027-01-01</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>

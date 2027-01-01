@@ -43,7 +43,7 @@ export default defineConfig({
         globIgnores: ['**/firebase-*.js'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/sitemap\.xml$/, /robots\.txt$/],
+        navigateFallbackDenylist: [/sitemap\.xml$/, /robots\.txt$/, /privacy\.html$/, /terms\.html$/, /cookies\.html$/, /accessibility\.html$/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
